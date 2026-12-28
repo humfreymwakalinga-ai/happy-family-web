@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Family</title>
+<style>
+body{font-family:sans-serif;background:#f3f4f6;display:flex;justify-content:center;padding:40px 16px}
+.card{background:#fff;padding:24px;border-radius:16px;width:100%;max-width:360px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+h1{text-align:center}
+input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+button{width:100%;padding:12px;background:#16a34a;color:#fff;border:0;border-radius:10px;font-size:16px}
+#lang{width:auto;background:#e5e7eb;color:#111;padding:6px 14px;float:right}
+#msg{text-align:center;color:#dc2626}
+</style>
+</head>
+<body>
+<div class="card">
+<button id="lang" onclick="toggleLang()">EN</button>
+<h1>Happy Family</h1>
+<input id="phone">
+<input id="password" type="password">
+<button id="loginBtn" onclick="login()"></button>
+<p id="msg"></p>
+</div>
+<script>
+const API="https://happy-family-api-2bj8.onrender.com";
+const T={
+ sw:{phone:"Namba ya simu",pass:"Password",login:"Ingia",wait:"Inaunganisha...",fail:"Imeshindikana kuingia",ok:"Umeingia kwa mafanikio!",net:"Hakuna muunganisho na server"},
+ en:{phone:"Phone number",pass:"Password",login:"Log in",wait:"Connecting...",fail:"Login failed",ok:"Logged in successfully!",net:"No connection to server"}
+};
+let lang=localStorage.getItem("lang")||"sw";
+function applyLang(){
+ const t=T[lang];
+ document.getElementById("phone").placeholder=t.phone;
+ document.getElementById("password").placeholder=t.pass;
+ document.getElementById("loginBtn").textContent=t.login;
+ document.getElementById("lang").textContent=lang==="sw"?"EN":"SW";
+ localStorage.setItem("lang",lang);
+}
+function toggleLang(){lang=lang==="sw"?"en":"sw";applyLang();}
+applyLang();
+async function login(){
+ const t=T[lang],msg=document.getElementById("msg");
+ msg.style.color="#dc2626";msg.textContent=t.wait;
+ try{
+  const r=await fetch(API+"/login",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({phone:document.getElementById("phone").value,password:document.getElementById("password").value})});
+  const data=await r.json();
+  if(!r.ok){msg.textContent=data.detail||t.fail;return;}
+  localStorage.setItem("token",data.token);
+  msg.style.color="#16a34a";msg.textContent=t.ok;
+ }catch(e){msg.textContent=t.net;}
+}
+</script>
+</body>
+</html>
